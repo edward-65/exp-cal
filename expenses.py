@@ -1,5 +1,6 @@
 import json
 from tabulate import tabulate
+import argparse
 
 
 
@@ -35,25 +36,26 @@ def save_expenses(expenses):
 def add_expense(expenses, name, amount, category):
     expenses.append({"name": name, "amount": amount, "category": category})
 
+parser = argparse.ArgumentParser(description="Expense calculator")
+commands = parser.add_subparsers(dest="command", required=True)
+
+add = commands.add_parser("add", help="add an expense")
+add.add_argument("name")
+add.add_argument("amount", type=float)
+add.add_argument("category")
+
+commands.add_parser("list", help="show all expenses")
+commands.add_parser("summary", help="show totals")
+
+args = parser.parse_args()
 expenses = load_expenses()
-add_expense(expenses, "coffee", 15, "food")
-save_expenses(expenses)
 
-print("total spent:", total_spent(expenses))
-print("by category:", total_by_category(expenses))
-
-print(tabulate(expenses, headers="keys"))
-
-# expenses = load_expenses()
-# add_expense(expenses, "auto", 50, "travel")
-# save_expenses(expenses)
-
-# print("total spent:", total_spent(expenses))
-# print("by category:", total_by_category(expenses))
-
-# expenses = load_expenses()
-# add_expense(expenses, "tea", 20, "food")
-# save_expenses(expenses)
-
-# print("total spent:", total_spent(expenses))
-# print("by category:", total_by_category(expenses))
+if args.command == "add":
+    add_expense(expenses, args.name, args.amount, args.category)
+    save_expenses(expenses)
+    print("Added", args.name)
+elif args.command == "list":
+    print(tabulate(expenses, headers="keys"))
+elif args.command == "summary":
+    print("total spent:", total_spent(expenses))
+    print("by category:", total_by_category(expenses))
