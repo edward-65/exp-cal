@@ -47,6 +47,9 @@ add.add_argument("category")
 commands.add_parser("list", help="show all expenses")
 commands.add_parser("summary", help="show totals")
 
+clear = commands.add_parser("clear", help="delete all expenses")
+clear.add_argument("-y", "--yes", action="store_true", help="skip confirmation prompt")
+
 args = parser.parse_args()
 expenses = load_expenses()
 
@@ -59,3 +62,12 @@ elif args.command == "list":
 elif args.command == "summary":
     print("total spent:", total_spent(expenses))
     print("by category:", total_by_category(expenses))
+elif args.command == "clear":
+    if not expenses:
+        print("No expenses to delete.")
+    elif args.yes or input("Delete ALL expenses? (y/n): ").strip().lower() == "y":
+        expenses.clear()
+        save_expenses(expenses)
+        print("All expenses deleted.")
+    else:
+        print("Cancelled.")    
